@@ -5,315 +5,180 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sunlit Korea — Projects</title>
 <meta name="description" content="Sunlit Korea가 만들어 배포한 학습 도구, 유틸리티, 게임 모음">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{
-    --bg:#f7f6f3;
-    --surface:#ffffff;
-    --border:#e6e3dc;
-    --text:#1c1a17;
-    --muted:#6b6558;
-    --accent:#b45309;
-    --accent-soft:#fdf0e3;
-    --shadow: 0 1px 2px rgba(28,26,23,0.04), 0 8px 24px rgba(28,26,23,0.06);
+    --bg:#ffffff;
+    --ink:#111111;
+    --ink-2:#666666;
+    --ink-3:#9a9a9a;
+    --line:#ececec;
+    --line-2:#d9d9d9;
+    --shade:#f4f4f4;
+    --sans:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#15130f;
-      --surface:#1f1c17;
-      --border:#332e26;
-      --text:#f2ede4;
-      --muted:#a89e8c;
-      --accent:#e0975a;
-      --accent-soft:#2b2118;
-      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+      --bg:#111111;
+      --ink:#ededed;
+      --ink-2:#9a9a9a;
+      --ink-3:#666666;
+      --line:#222222;
+      --line-2:#333333;
+      --shade:#1a1a1a;
+      color-scheme: dark;
     }
   }
   *{ box-sizing:border-box; }
   [hidden]{ display:none !important; }
+  html{ -webkit-text-size-adjust:100%; }
   body{
     margin:0;
     background:var(--bg);
-    color:var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Noto Sans KR", Arial, sans-serif;
-    padding: 64px 20px 80px;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.5;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;
   }
-  .wrap{
-    max-width: 880px;
-    margin: 0 auto;
-  }
-  header{
-    margin-bottom: 32px;
-  }
-  .eyebrow{
-    display:inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: var(--accent-soft);
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 16px;
-  }
-  h1{
-    font-size: clamp(28px, 4vw, 38px);
-    line-height: 1.25;
-    margin: 0 0 12px;
-    letter-spacing: -0.01em;
-  }
-  header p{
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.6;
-    margin: 0;
-    max-width: 60ch;
-  }
-  h2.section-title{
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin: 0 0 12px;
-    padding-top: 8px;
-  }
+  a{ color:inherit; text-decoration:none; }
+  button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
 
-  .search{
-    position: relative;
-    margin-bottom: 32px;
-  }
+  .wrap{ max-width:1000px; margin:0 auto; padding:72px 28px 80px; }
+  .top, .lay{ display:grid; grid-template-columns:180px minmax(0, 1fr); gap:48px; }
+  .top{ align-items:end; margin-bottom:40px; }
+  .lay{ align-items:start; }
+
+  .head h1{ margin:0; font-size:22px; font-weight:600; letter-spacing:-.02em; }
+  .head p{ margin:2px 0 0; font-size:14px; color:var(--ink-3); }
+
+  .search{ position:relative; }
   .search input{
-    width: 100%;
-    font: inherit;
-    font-size: 15px;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 13px 44px 13px 44px;
-    box-shadow: var(--shadow);
+    width:100%;
+    font:inherit;
+    font-size:16px;
+    color:var(--ink);
+    background:var(--bg);
+    border:1px solid var(--line-2);
+    border-radius:0;
+    padding:12px 44px 12px 42px;
+    -webkit-appearance:none;
+    appearance:none;
   }
-  .search input::placeholder{ color: var(--muted); }
-  .search input:focus{ outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
-  .search .ico{
-    position: absolute;
-    left: 15px;
-    top: 15px;
-    color: var(--muted);
-    pointer-events: none;
-  }
-  .search .hint, .search .clear{
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  .search .hint{
-    font-size: 12px;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 1px 7px;
-    pointer-events: none;
-  }
-  .search .clear{
-    font: inherit;
-    font-size: 18px;
-    line-height: 1;
-    color: var(--muted);
-    background: none;
-    border: 0;
-    border-radius: 6px;
-    padding: 6px 9px;
-    cursor: pointer;
-  }
-  .search .clear:hover{ color: var(--text); }
-  @media (hover:none){ .search .hint{ display:none; } }
+  .search input::-webkit-search-cancel-button{ display:none; }
+  .search input::placeholder{ color:var(--ink-3); }
+  .search input:focus{ outline:none; border-color:var(--ink); }
+  .search .ico{ position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--ink-3); pointer-events:none; }
+  .search .key, .search .clear{ position:absolute; right:12px; top:50%; transform:translateY(-50%); }
+  .search .key{ font-size:12px; color:var(--ink-3); border:1px solid var(--line-2); padding:0 6px; line-height:18px; pointer-events:none; }
+  .search .clear{ font-size:20px; line-height:1; color:var(--ink-3); padding:4px 6px; right:6px; }
+  .search .clear:hover{ color:var(--ink); }
+  @media (hover:none){ .search .key{ display:none; } }
 
-  .recent{
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 32px;
-  }
-  .chip{
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 13.5px;
-    color: inherit;
-    text-decoration: none;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 7px 14px;
-  }
-  .chip:hover{ border-color: var(--accent); }
+  .toc{ position:sticky; top:28px; display:flex; flex-direction:column; gap:2px; }
+  .toc a{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:15px; color:var(--ink-2); padding:5px 0; }
+  .toc a span{ font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+  .toc a:hover{ color:var(--ink); }
+  .toc a[aria-current]{ color:var(--ink); font-weight:600; }
+  .toc .sep{ height:1px; background:var(--line); margin:8px 0; }
+  .toc .cap{ font-size:12px; color:var(--ink-3); margin:6px 0 2px; }
+  .toc .chev{ display:none; }
 
-  .tiles{
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 44px;
-  }
-  @media (max-width: 620px){
-    .tiles{ grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  }
-  .tile{
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    font: inherit;
-    color: inherit;
-    text-align: left;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 16px;
-    cursor: pointer;
-    box-shadow: var(--shadow);
-    transition: transform .15s ease, border-color .15s ease;
-  }
-  .tile:hover{ transform: translateY(-2px); border-color: var(--accent); }
-  .tile.on{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
-  .mono{
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: 16px;
-    font-weight: 700;
-  }
-  .tt{ flex: 1; min-width: 0; }
-  .tt b{ display: block; font-size: 15.5px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
-  .dot{ position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-  .sr{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .tt small{ font-size: 12.5px; color: var(--muted); }
-  @media (max-width: 620px){
-    .tile{ padding: 12px; gap: 10px; }
-    .mono{ width: 34px; height: 34px; font-size: 15px; }
+  .pane{ min-width:0; }
+  .pane h2{ margin:0 0 10px; font-size:15px; font-weight:600; display:flex; gap:8px; align-items:baseline; }
+  .pane h2 span{ font-size:13px; font-weight:400; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+  .back{ display:none; }
+  .lbl{ display:none; }
+  .empty{ font-size:15px; color:var(--ink-2); padding:28px 0; margin:0; border-top:1px solid var(--line); }
+
+  .rows{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+  .rows li{ border-bottom:1px solid var(--line); }
+  .rows a{ display:flex; align-items:center; gap:18px; padding:14px 0; }
+  .th{ flex:none; width:72px; height:45px; background:var(--shade); border:1px solid var(--line); overflow:hidden; }
+  .th img{ display:block; width:100%; height:100%; object-fit:cover; object-position:top; }
+  .tx{ flex:1; min-width:0; }
+  .nm{ display:block; font-size:16px; font-weight:500; letter-spacing:-.01em; }
+  .ds{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:14px; color:var(--ink-2); margin-top:1px; }
+  .ext{ font-size:13px; color:var(--ink-3); margin-left:4px; }
+  .mt{ flex:none; align-self:flex-start; padding-top:2px; text-align:right; font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .mt span{ display:block; }
+  @media (hover:hover){
+    .rows a:hover .nm{ text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
   }
 
-  .panel{
-    grid-column: 1 / -1;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-  }
-  .row{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 13px 18px;
-    color: inherit;
-    text-decoration: none;
-    border-bottom: 1px solid var(--border);
-  }
-  .row:last-child{ border-bottom: 0; }
-  .row:hover{ background: var(--accent-soft); }
-  .rt{ min-width: 0; }
-  .rn{ display: block; font-size: 15px; font-weight: 600; }
-  .rd{ display: block; font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
-  .rm{ display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .ty{
-    font-size: 11.5px;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 2px 9px;
-    white-space: nowrap;
-  }
-  .nw{
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--accent);
-    background: var(--accent-soft);
-    border-radius: 999px;
-    padding: 2px 8px;
-    white-space: nowrap;
-  }
-  .arrow{ color: var(--muted); font-size: 16px; }
-  @media (max-width: 620px){
-    .row{ padding: 12px 14px; align-items: flex-start; }
-    .rm{ flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
-    .arrow{ display: none; }
-  }
+  footer{ margin-top:64px; font-size:13px; color:var(--ink-3); }
+  footer a:hover{ color:var(--ink); }
 
-  .count, .empty{
-    font-size: 13px;
-    color: var(--muted);
-    margin: 0 0 10px;
-  }
-  .empty{ text-align: center; padding: 28px 0; font-size: 14px; }
+  @media (max-width: 760px){
+    .wrap{ padding:48px 20px 64px; }
+    .top, .lay{ display:block; }
+    .top{ margin-bottom:28px; }
+    .head{ margin-bottom:20px; }
 
-  a:focus-visible, button:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce){ .tile{ transition: none; } .tile:hover{ transform: none; } }
+    .toc{ position:static; gap:0; margin-top:28px; }
+    .toc a{ padding:11px 0; font-size:16px; color:var(--ink); }
+    .toc a span{ display:flex; gap:10px; align-items:baseline; }
+    .toc .chev{ display:inline; font-size:15px; color:var(--ink-3); }
+    .toc a[data-id="recent"]{ display:none; }
+    .toc .sep{ display:none; }
+    .toc .cap{ margin:28px 0 4px; }
+    .lbl{ display:block; margin:0 0 10px; font-size:12px; color:var(--ink-3); }
 
-  footer{
-    border-top: 1px solid var(--border);
-    padding-top: 20px;
-    font-size: 12.5px;
-    color: var(--muted);
+    body.list .pane{ display:none; }
+    body.list #recentM{ display:block; }
+    body.detail .top, body.detail .toc, body.detail #recentM{ display:none; }
+    body.detail .back{ display:inline-flex; gap:6px; font-size:15px; color:var(--ink-2); margin-bottom:20px; }
+    body.detail .pane h2{ font-size:22px; margin-bottom:14px; }
+    body.find .toc, body.find #recentM{ display:none; }
+    body.find .pane{ display:block; }
+
+    .rows a{ gap:14px; }
+    .th{ width:56px; height:35px; }
+    .ds{ font-size:13.5px; }
   }
-  footer a{ color: var(--muted); }
-  @media (max-width: 620px){
-    .search{ position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; margin: -8px 0 20px; }
-    .search .ico{ top: 23px; }
-  }
+  #recentM{ display:none; }
 </style>
 </head>
-<body>
+<body class="list">
   <div class="wrap">
-    <header>
-      <span class="eyebrow">Sunlit Korea</span>
-      <h1>배포한 프로젝트 모음</h1>
-      <p>이 계정에서 만들어 배포한 웹앱들을 한 곳에서 바로 접근할 수 있도록 정리한 페이지입니다.</p>
-    </header>
-
-    <div class="search" role="search">
-      <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="과목·이름 검색 (예: 화학)" aria-label="프로젝트 검색" autocomplete="off" spellcheck="false">
-      <span class="hint" id="hint" aria-hidden="true">/</span>
-      <button type="button" class="clear" id="clear" aria-label="검색어 지우기" hidden>×</button>
+    <div class="top">
+      <header class="head">
+        <h1>배포한 프로젝트</h1>
+        <p>Sunlit Korea</p>
+      </header>
+      <div class="search" role="search">
+        <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="검색" aria-label="프로젝트 검색" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <span class="key" id="key" aria-hidden="true">/</span>
+        <button type="button" class="clear" id="clear" aria-label="검색어 지우기" hidden>×</button>
+      </div>
     </div>
 
-    <noscript><p>프로젝트 목록을 보려면 JavaScript를 켜 주세요. 전체 주소는 <a href="sitemap.xml">sitemap.xml</a>에 있어요.</p></noscript>
+    <noscript><p>목록을 보려면 JavaScript를 켜 주세요. 전체 주소는 <a href="sitemap.xml">sitemap.xml</a>에 있어요.</p></noscript>
 
-    <div id="browse">
-      <h2 class="section-title">최근 추가</h2>
-      <div class="recent" id="recent"></div>
-
-      <h2 class="section-title">과목 · 도구 · 게임</h2>
-      <div class="tiles" id="tiles"></div>
+    <div class="lay">
+      <div id="recentM"></div>
+      <nav class="toc" id="toc" aria-label="분류"></nav>
+      <main class="pane" id="pane" aria-live="polite"></main>
     </div>
 
-    <div id="results" hidden></div>
-
-    <footer>
-      <a href="https://github.com/Sunlitkoreakorea">github.com/Sunlitkoreakorea</a>
-    </footer>
+    <footer><a href="https://github.com/Sunlitkoreakorea">github.com/Sunlitkoreakorea</a></footer>
   </div>
 
 <script>
 /*
   새 사이트를 올릴 때는 해당 과목(s)의 it 배열에 객체 하나만 추가하면 된다.
-  t: 목록에 보이는 이름, f: 최근 추가·검색 결과에 보이는 전체 이름(없으면 t), type: 종류 칩,
-  desc: 한 줄 설명, url: 주소, added: 추가한 날(YYYY-MM-DD), en: 원래 영문 이름, detail: 검색용 긴 설명.
-  새 과목이 필요하면 S에 {id, n, m(타일 글자), k(검색 별칭), it:[]} 를 추가한다.
+  t: 목록에 보이는 이름, f: 전체 이름(검색에 쓰임, 없으면 t), type: 종류(분류 이름과 다를 때만 오른쪽에 보임),
+  desc: 한 줄 설명, url: 주소, added: 추가한 날(YYYY-MM-DD, 최근 목록 순서), en: 원래 영문 이름, detail: 검색용 긴 설명.
+  새 과목이 필요하면 S에 {id, n, m, k(검색 별칭), it:[]} 를 추가한다(research, tools, games 외의 id는 '공부' 아래에 놓인다).
+  미리보기 그림은 thumbs/ 에 있고, python -I tools/thumbs.py 로 없는 것만 만든다(이름 규칙은 아래 thumb()).
 */
 (function(){
-var NEW_DAYS = 3, DAY = 864e5, now = Date.now();
-
 var S = [
   {id:'english', n:'영어', m:'영', k:'english ap lang vocabulary vocab 영어 단어 어휘', it:[
     {t:'Being Heumann 퀴즈', type:'퀴즈', desc:'프롤로그~3장 수사학 분석 50문제', url:'being-heumann-ap-lang-quiz/', added:'2026-09-28', en:'Being Heumann AP Lang Quiz',
@@ -439,110 +304,130 @@ var S = [
   ]}
 ];
 
+var SPECIAL = ['research', 'tools', 'games'], RECENT_N = 8, RECENT_M = 3;
 var all = [];
 S.forEach(function(s){
   s.it.forEach(function(it){
     it.f = it.f || it.t;
-    it.isNew = now - Date.parse(it.added) <= NEW_DAYS * DAY;
-    it.hay = [s.n, s.k, it.f, it.t, it.type, it.desc, it.en, it.detail].join(' ').toLowerCase();
+    it.g = s;
+    it.i = all.length;
+    it.own = [s.n, it.f, it.t, it.type, it.desc, it.en, it.detail].join(' ').toLowerCase();
+    it.hay = it.own + ' ' + s.k.toLowerCase();
     all.push(it);
   });
 });
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-
-function row(it, full){
-  return '<a class="row" href="' + esc(it.url) + '"><span class="rt"><span class="rn">' + esc(full ? it.f : it.t) +
-    '</span><span class="rd">' + esc(it.desc) + '</span></span><span class="rm">' +
-    (it.isNew ? '<span class="nw">새로</span>' : '') +
-    '<span class="ty">' + esc(it.type) + '</span><span class="arrow" aria-hidden="true">↗</span></span></a>';
+function byId(id){ for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; }
+function md(d){ var p = d.split('-'); return +p[1] + '.' + p[2]; }
+function thumb(url){
+  return 'thumbs/' + url.replace(/^https?:\/\//, '').replace(/\/+$/, '').replace(/\.html?$/, '').replace(/[^A-Za-z0-9._-]+/g, '--') + '.webp';
 }
 
-var mq = window.matchMedia('(max-width: 620px)');
-var openId = null;
+var SUBJ = S.filter(function(s){ return SPECIAL.indexOf(s.id) < 0; });
+var CATS = SPECIAL.map(byId).filter(Boolean).concat(SUBJ);
+var RECENT = all.slice().sort(function(a, b){
+  return a.added < b.added ? 1 : a.added > b.added ? -1 : b.i - a.i;
+}).slice(0, RECENT_N);
 
-function sync(){
-  try { history.replaceState(null, '', openId ? '#' + openId : location.pathname + location.search); } catch(e){}
+function row(it, mode, n){
+  var ext = /^https?:/.test(it.url), m = [];
+  if (mode === 'cat'){ if (it.g.n.indexOf(it.type) < 0) m.push(it.type); }
+  else { m.push(it.g.n); if (mode === 'recent') m.push(md(it.added)); }
+  return '<li><a href="' + esc(it.url) + '">' +
+    '<span class="th"><img src="' + esc(thumb(it.url)) + '" alt="" width="240" height="150"' + (n > 7 ? ' loading="lazy"' : '') + ' onerror="this.remove()"></span>' +
+    '<span class="tx"><span class="nm">' + esc(it.t) + (ext ? '<span class="ext" aria-label="외부 사이트">↗</span>' : '') + '</span>' +
+    '<span class="ds">' + esc(it.desc) + '</span></span>' +
+    (m.length ? '<span class="mt">' + m.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</span>' : '') +
+    '</a></li>';
 }
+function rows(list, mode){
+  return '<ul class="rows">' + list.map(function(x, n){ return row(x, mode, n); }).join('') + '</ul>';
+}
+
+var mq = window.matchMedia('(max-width: 760px)');
+var inp = $('q'), sel = 'recent', pushed = false;
 
 function fromHash(){
-  var id = location.hash.slice(1);
-  openId = S.some(function(s){ return s.id === id; }) ? id : null;
+  var id = decodeURIComponent(location.hash.slice(1));
+  sel = id && byId(id) ? id : 'recent';
 }
 
 function render(){
-  var cols = mq.matches ? 2 : 3, openIdx = -1, h = '';
-  S.forEach(function(s, i){ if (s.id === openId) openIdx = i; });
-  S.forEach(function(s, i){
-    var on = s.id === openId;
-    h += '<button type="button" class="tile' + (on ? ' on' : '') + '" data-id="' + s.id + '" aria-expanded="' + on + '"' +
-      (on ? ' aria-controls="panel"' : '') + '><span class="mono" aria-hidden="true">' + s.m + '</span>' +
-      '<span class="tt"><b>' + esc(s.n) + '</b><small>' + s.it.length + '개</small></span>' +
-      (s.it.some(function(x){ return x.isNew; }) ? '<span class="dot" aria-hidden="true"></span><span class="sr">새 항목 있음</span>' : '') + '</button>';
-    var rowEnd = (i + 1) % cols === 0 || i === S.length - 1;
-    if (openIdx > -1 && rowEnd && Math.floor(openIdx / cols) === Math.floor(i / cols)){
-      h += '<div class="panel" id="panel" role="region" aria-label="' + esc(S[openIdx].n) + ' 목록">' +
-        S[openIdx].it.map(function(x){ return row(x, false); }).join('') + '</div>';
-    }
-  });
-  $('tiles').innerHTML = h;
-}
-
-function recent(){
-  var top = all.slice().sort(function(a, b){ return a.added < b.added ? 1 : a.added > b.added ? -1 : 0; }).slice(0, 3);
-  $('recent').innerHTML = top.map(function(it){
-    return '<a class="chip" href="' + esc(it.url) + '">' + esc(it.f) + (it.isNew ? '<span class="nw">새로</span>' : '') + '</a>';
-  }).join('');
-}
-
-var inp = $('q');
-function search(){
   var v = inp.value.trim().toLowerCase();
   $('clear').hidden = !inp.value;
-  $('hint').hidden = !!inp.value;
-  $('browse').hidden = !!v;
-  $('results').hidden = !v;
-  if (!v) return;
-  var toks = v.split(/\s+/);
-  var hit = all.filter(function(it){ return toks.every(function(t){ return it.hay.indexOf(t) > -1; }); });
-  $('results').innerHTML = hit.length
-    ? '<p class="count" role="status">' + hit.length + '개 찾았어요</p><div class="panel">' + hit.map(function(x){ return row(x, true); }).join('') + '</div>'
-    : '<p class="empty" role="status">맞는 사이트가 없어요. 다른 단어로 찾아보세요.</p>';
+  $('key').hidden = !!inp.value;
+
+  var t = '<a href="./" data-id="recent"' + (!v && sel === 'recent' ? ' aria-current="page"' : '') + '>최근</a><div class="sep"></div>';
+  CATS.forEach(function(c){
+    if (c === SUBJ[0]) t += '<div class="sep"></div><div class="cap">공부</div>';
+    t += '<a href="#' + c.id + '" data-id="' + c.id + '"' + (!v && sel === c.id ? ' aria-current="page"' : '') + '>' + esc(c.n) +
+      '<span>' + c.it.length + '<i class="chev" aria-hidden="true">›</i></span></a>';
+  });
+  $('toc').innerHTML = t;
+  $('recentM').innerHTML = '<p class="lbl">최근 추가</p>' + rows(RECENT.slice(0, RECENT_M), 'recent');
+
+  var p;
+  if (v){
+    var toks = v.split(/\s+/);
+    var hit = all.filter(function(it){ return toks.every(function(k){ return it.hay.indexOf(k) > -1; }); });
+    // 분류 별칭(k)으로만 걸린 항목은, 이름이나 설명에 검색어가 직접 있는 항목이 하나도 없을 때만 보여 준다
+    var own = hit.filter(function(it){ return toks.every(function(k){ return it.own.indexOf(k) > -1; }); });
+    if (own.length) hit = own;
+    p = '<h2>검색<span>' + hit.length + '</span></h2>' + (hit.length ? rows(hit, 'find') : '<p class="empty">맞는 사이트가 없어요</p>');
+  } else if (sel === 'recent'){
+    p = '<h2>최근</h2>' + rows(RECENT, 'recent');
+  } else {
+    var c = byId(sel);
+    p = '<button type="button" class="back" id="back">← 전체</button><h2>' + esc(c.n) + '<span>' + c.it.length + '</span></h2>' + rows(c.it, 'cat');
+  }
+  $('pane').innerHTML = p;
+  document.body.className = v ? 'find' : sel === 'recent' ? 'list' : 'detail';
 }
 
-$('tiles').addEventListener('click', function(e){
-  var b = e.target.closest('.tile');
-  if (!b) return;
-  var id = b.dataset.id;
-  openId = openId === id ? null : id;
-  sync();
+function go(id, push){
+  var url = id === 'recent' ? location.pathname + location.search : '#' + id;
+  try { history[push ? 'pushState' : 'replaceState'](null, '', url); } catch(e){}
+  pushed = !!push;
+  sel = id;
+  inp.value = '';
   render();
-  var n = $('tiles').querySelector('.tile[data-id="' + id + '"]');
-  if (n) n.focus({preventScroll: true});
-  var p = $('panel');
-  if (openId && p) p.scrollIntoView({block: 'nearest'});
-});
+  if (mq.matches) window.scrollTo(0, 0);
+  else {
+    var y = $('pane').getBoundingClientRect().top;
+    if (y < 0) window.scrollBy(0, y - 28);
+  }
+}
 
-inp.addEventListener('input', search);
-inp.addEventListener('keydown', function(e){
-  if (e.key === 'Escape' && inp.value){ inp.value = ''; search(); }
+$('toc').addEventListener('click', function(e){
+  var a = e.target.closest('a[data-id]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  go(a.dataset.id, mq.matches && a.dataset.id !== 'recent');
 });
-$('clear').addEventListener('click', function(){ inp.value = ''; search(); inp.focus(); });
+$('pane').addEventListener('click', function(e){
+  if (!e.target.closest('#back')) return;
+  if (pushed){ pushed = false; history.back(); } else go('recent', false);
+});
+window.addEventListener('popstate', function(){ pushed = false; fromHash(); render(); });
+window.addEventListener('hashchange', function(){ fromHash(); render(); });
+
+inp.addEventListener('input', render);
+inp.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && inp.value){ inp.value = ''; render(); }
+});
+$('clear').addEventListener('click', function(){ inp.value = ''; render(); inp.focus(); });
 document.addEventListener('keydown', function(e){
-  var t = e.target && e.target.tagName;
-  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && t !== 'INPUT' && t !== 'TEXTAREA'){
+  var tg = e.target && e.target.tagName;
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && tg !== 'INPUT' && tg !== 'TEXTAREA'){
     e.preventDefault();
     inp.focus();
   }
 });
-window.addEventListener('hashchange', function(){ fromHash(); render(); });
-if (mq.addEventListener) mq.addEventListener('change', render); else mq.addListener(render);
 
 fromHash();
-recent();
 render();
-search();
 })();
 </script>
 </body>
