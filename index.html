@@ -174,7 +174,7 @@
 /*
   새 사이트를 올릴 때는 해당 과목(s)의 it 배열에 객체 하나만 추가하면 된다.
   t: 목록에 보이는 이름, f: 전체 이름(검색에 쓰임, 없으면 t), type: 종류(분류 이름과 다를 때만 오른쪽에 보임),
-  desc: 한 줄 설명, url: 주소, added: 추가한 날(YYYY-MM-DD, 최근 목록 순서), en: 원래 영문 이름, detail: 검색용 긴 설명.
+  desc: 한 줄 설명, url: 주소, added: 추가한 날(YYYY-MM-DD, 연 기록이 없는 브라우저의 최근 추가 순서), en: 원래 영문 이름, detail: 검색용 긴 설명.
   새 과목이 필요하면 S에 {id, n, m, k(검색 별칭), it:[]} 를 추가한다(research, tools, games 외의 id는 '공부' 아래에 놓인다).
   미리보기 그림은 thumbs/ 에 있고, python -I tools/thumbs.py 로 없는 것만 만든다(이름 규칙은 아래 thumb()).
 */
@@ -327,14 +327,41 @@ function thumb(url){
 
 var SUBJ = S.filter(function(s){ return SPECIAL.indexOf(s.id) < 0; });
 var CATS = SPECIAL.map(byId).filter(Boolean).concat(SUBJ);
-var RECENT = all.slice().sort(function(a, b){
+var ADDED = all.slice().sort(function(a, b){
   return a.added < b.added ? 1 : a.added > b.added ? -1 : b.i - a.i;
 }).slice(0, RECENT_N);
+
+// 최근: 이 브라우저에서 허브 목록을 눌러 연 사이트(localStorage), 기록이 없으면 최근 추가
+var OPEN_KEY = 'hub-opened', OPEN_MAX = 30, byUrl = {};
+all.forEach(function(it){ byUrl[it.url] = it; });
+function readOpened(){
+  try { var v = JSON.parse(localStorage.getItem(OPEN_KEY)); return Array.isArray(v) ? v : []; } catch(e){ return []; }
+}
+function remember(url){
+  if (!byUrl[url]) return;
+  var list = readOpened().filter(function(x){ return x && x.u !== url; });
+  list.unshift({u: url, t: Date.now()});
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(list.slice(0, OPEN_MAX))); } catch(e){}
+}
+function recent(){
+  var seen = readOpened().filter(function(x){ return x && byUrl[x.u]; }).slice(0, RECENT_N);
+  if (!seen.length) return {n:'최근 추가', mode:'added', list:ADDED};
+  return {n:'최근', mode:'opened', list:seen.map(function(x){ var it = byUrl[x.u]; it.seen = x.t; return it; })};
+}
+function when(t){
+  var d = new Date(t), now = new Date();
+  var days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  return days <= 0 ? '오늘' : days === 1 ? '어제' : (d.getMonth() + 1) + '.' + d.getDate();
+}
 
 function row(it, mode, n){
   var ext = /^https?:/.test(it.url), m = [];
   if (mode === 'cat'){ if (it.g.n.indexOf(it.type) < 0) m.push(it.type); }
-  else { m.push(it.g.n); if (mode === 'recent') m.push(md(it.added)); }
+  else {
+    m.push(it.g.n);
+    if (mode === 'added') m.push(md(it.added));
+    else if (mode === 'opened') m.push(when(it.seen));
+  }
   return '<li><a href="' + esc(it.url) + '">' +
     '<span class="th"><img src="' + esc(thumb(it.url)) + '" alt="" width="240" height="150"' + (n > 7 ? ' loading="lazy"' : '') + ' onerror="this.remove()"></span>' +
     '<span class="tx"><span class="nm">' + esc(it.t) + (ext ? '<span class="ext" aria-label="외부 사이트">↗</span>' : '') + '</span>' +
@@ -366,7 +393,8 @@ function render(){
       '<span>' + c.it.length + '<i class="chev" aria-hidden="true">›</i></span></a>';
   });
   $('toc').innerHTML = t;
-  $('recentM').innerHTML = '<p class="lbl">최근 추가</p>' + rows(RECENT.slice(0, RECENT_M), 'recent');
+  var r = recent();
+  $('recentM').innerHTML = '<p class="lbl">' + r.n + '</p>' + rows(r.list.slice(0, RECENT_M), r.mode);
 
   var p;
   if (v){
@@ -377,7 +405,7 @@ function render(){
     if (own.length) hit = own;
     p = '<h2>검색<span>' + hit.length + '</span></h2>' + (hit.length ? rows(hit, 'find') : '<p class="empty">맞는 사이트가 없어요</p>');
   } else if (sel === 'recent'){
-    p = '<h2>최근</h2>' + rows(RECENT, 'recent');
+    p = '<h2>' + r.n + '</h2>' + rows(r.list, r.mode);
   } else {
     var c = byId(sel);
     p = '<button type="button" class="back" id="back">← 전체</button><h2>' + esc(c.n) + '<span>' + c.it.length + '</span></h2>' + rows(c.it, 'cat');
@@ -410,6 +438,15 @@ $('pane').addEventListener('click', function(e){
   if (!e.target.closest('#back')) return;
   if (pushed){ pushed = false; history.back(); } else go('recent', false);
 });
+function onOpen(e){
+  var a = e.target.closest('.rows a');
+  if (!a || (e.type === 'auxclick' && e.button !== 1)) return;
+  remember(a.getAttribute('href'));
+}
+document.addEventListener('click', onOpen);
+document.addEventListener('auxclick', onOpen);
+// 사이트에서 뒤로 가기로 돌아오면(bfcache) 최근 목록을 다시 그림
+window.addEventListener('pageshow', function(e){ if (e.persisted) render(); });
 window.addEventListener('popstate', function(){ pushed = false; fromHash(); render(); });
 window.addEventListener('hashchange', function(){ fromHash(); render(); });
 
