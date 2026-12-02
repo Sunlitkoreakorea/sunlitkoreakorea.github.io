@@ -13,8 +13,8 @@
     --ink:#111111;
     --ink-2:#666666;
     --ink-3:#9a9a9a;
-    --line:#ececec;
-    --line-2:#d9d9d9;
+    --line:#d4d4d4;
+    --line-2:#bdbdbd;
     --shade:#f4f4f4;
     --sans:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     color-scheme: light;
@@ -25,8 +25,8 @@
       --ink:#ededed;
       --ink-2:#9a9a9a;
       --ink-3:#666666;
-      --line:#222222;
-      --line-2:#333333;
+      --line:#333333;
+      --line-2:#454545;
       --shade:#1a1a1a;
       color-scheme: dark;
     }
@@ -175,7 +175,7 @@
   새 사이트를 올릴 때는 해당 과목(s)의 it 배열에 객체 하나만 추가하면 된다.
   t: 목록에 보이는 이름, f: 전체 이름(검색에 쓰임, 없으면 t), type: 종류(분류 이름과 다를 때만 오른쪽에 보임),
   desc: 한 줄 설명, url: 주소, added: 추가한 날(YYYY-MM-DD, 연 기록이 없는 브라우저의 최근 추가 순서), en: 원래 영문 이름, detail: 검색용 긴 설명.
-  새 과목이 필요하면 S에 {id, n, m, k(검색 별칭), it:[]} 를 추가한다(research, tools, games 외의 id는 '공부' 아래에 놓인다).
+  새 과목이 필요하면 S에 {id, n, m, k(검색 별칭), it:[]} 를 추가한다(research, tools, kmla, games 외의 id는 '공부' 아래에 놓인다. ty를 주면 그 종류는 오른쪽에 안 보인다).
   미리보기 그림은 thumbs/ 에 있고, python -I tools/thumbs.py 로 없는 것만 만든다(이름 규칙은 아래 thumb()).
 */
 (function(){
@@ -258,11 +258,7 @@ var S = [
     {t:'닮은 말의 기원', f:'닮은 말의 기원: 언어 간 유사 표현의 원인과 판별 기준', type:'연구', desc:'“너 문제 있냐?”는 왜 영어와 같을까', url:'research/lang-convergence/', added:'2026-12-01', en:'The Origins of Look-alike Expressions',
      detail:'서술적 문헌고찰과 공개 자료 분석(2026.12.1, IEEE 양식 11쪽, 참고문헌 69편): “You got a problem?”과 “너 문제 있냐?”처럼 언어가 달라도 꼴과 뜻이 겹치는 이유를 몸과 감각, 대화와 체면, 아기 발음, 차용과 번역, 공통 조상, 우연으로 나눠 따짐. 위키낱말사전 범주에서 뽑은 시비, 욕설, 수사 의문문, 인사, 속담, 신체 관용구, 감정 표현, 감탄사 319개를 12개 언어 번역과 맞대어 2,772칸 부호화(영어와 꼴이 같은 관용 표현은 유럽 인도유럽어, 핀란드어와 헝가리어, 터키어와 아랍어 53%, 동아시아 35%, 추상어 표현은 동아시아 13%), Lexibank 2,845개 언어에서 엄마는 54.5%가 비음으로 시작(다른 낱말의 약 2.9배), Google Books Ngram으로 퍼진 시기(추상어 표현 57%가 1950년 뒤에 나타남). 원인을 가르는 다섯 단계 기준과 흐름도, 결론: 따지는 질문이라는 쓰임은 대화의 원리, 문제라는 낱말은 번역 차용(유럽 네 언어 직역 꼴은 영어보다 37~47년 늦음). 언어 보편성 번역 차용 calque 무례 impoliteness 관용구 idiom 감탄사 interjection 소리 상징 sound symbolism 엄마 아빠 mama papa 욕 swearing'}
   ]},
-  {id:'tools', n:'도구', m:'도', k:'utility tools 규정 규정집 학교규칙 생활규정 rules 벌점 혼정 기숙사 생활관 졸업 졸업학점 이수학점 graduation credits 교과군 수강신청 예비수강신청 sugang course registration 블록 block 학점 유틸리티 계산기 시간표 노을 날씨 sunset weather 원점수 성적 점수 grade 플래너 planner 공부 계획 study 카메라 camera 필터 filter 사진 photo 왜곡 포토부스 photobooth 어안 fisheye 열화상 팝아트 인스타 instagram 얼굴 왕눈이 face GPT 챗GPT chatgpt 합성 합치기 원본 보정 편집 merge composite 영상 동영상 video 메이커 maker 콜라주 collage 사진 구름 mp4 릴스 쇼츠 shorts 대학 입시 college admissions 얼리 early 커먼앱 common app ED EA 원서 지원', it:[
-    {t:'KMLA 도구함', type:'메뉴', desc:'규정, 시간표, 수강신청, 졸업 학점 바로가기', url:'kmla/', added:'2026-12-02', en:'KMLA Toolbox',
-     detail:'민사고 재학생용 도구 4개를 한 페이지에서 여는 바로가기: 민사고 규정 정리, KMLA 시간표 생성기, 예비수강신청 2027-1, 졸업 학점, 숫자 키 1~4로 바로 열기, 비공식 재학생 페이지, toolbox 도구함 바로가기 모음'},
-    {t:'KMLA 시간표', type:'도구', desc:'수강신청 결과로 시간표 자동 생성', url:'kmla-timetable/', added:'2026-09-14', en:'KMLA Timetable',
-     detail:'수강신청 결과로 개인 시간표 자동 생성, 엑셀/배경화면 이미지로 내보내기'},
+  {id:'tools', n:'도구', m:'도', k:'utility tools 유틸리티 계산기 노을 날씨 sunset weather 원점수 성적 점수 grade 플래너 planner 공부 계획 study 카메라 camera 필터 filter 사진 photo 왜곡 포토부스 photobooth 어안 fisheye 열화상 팝아트 인스타 instagram 얼굴 왕눈이 face GPT 챗GPT chatgpt 합성 합치기 원본 보정 편집 merge composite 영상 동영상 video 메이커 maker 콜라주 collage 사진 구름 mp4 릴스 쇼츠 shorts 대학 입시 college admissions 얼리 early 커먼앱 common app ED EA 원서 지원', it:[
     {t:'fx-115ES PLUS 계산기', type:'도구', desc:'분수·√ 정확값을 지원하는 공학용 계산기', url:'fx-115es-plus/', added:'2026-09-21', en:'CASIO fx-115ES PLUS Calculator',
      detail:'자연 표기·분수·√ 정확값을 지원하는 fx-115ES PLUS 공학용 계산기 웹 재현 (행렬·벡터·통계·방정식·진법 변환·SOLVE)'},
     {t:'게임 감도 변환기', type:'도구', desc:'게임별 마우스 감도를 cm/360으로 변환', url:'game-sens-converter/', added:'2026-10-05', en:'Game Sens Converter',
@@ -283,14 +279,20 @@ var S = [
      detail:'remove.bg처럼 사진 배경을 자동으로 지워 주는 누끼 따기 도구, 무료인데 저화질 제한 없이 원본 해상도(최대 5000만 화소) 그대로 투명 PNG로 저장: BEN2 모델을 브라우저 안에서 실행(WebGPU, 사진은 기기 밖으로 안 나감, 처음 한 번 모델 223MB), 머리카락 같은 가는 경계를 원본 사진에 맞춰 다듬고 테두리에 섞인 배경색 제거, 지우기/되살리기 붓, 되돌리기, 확대/이동, 원본 보기, 배경색(흰색, 검정, 색 고르기) 넣어 JPG 저장, 끌어 놓기와 Ctrl+V 붙여넣기, 배경 제거, 배경 지우기, 누끼 따기'},
     {t:'얼리 플랜', type:'도구', desc:'얼리 지원 전략과 지원서 정리', url:'early-round/', added:'2026-11-25', en:'Early Round Planner',
      detail:'미국 대학 얼리 지원(ED, EA, REA, SCEA, ED2) 계획 정리: 목표 대학 23곳의 얼리 방식과 마감, 얼리 규칙(다른 사립대 얼리 불가, 공립대 EA, 다른 학교 ED2), 국제학생 재정지원(need-blind, need-aware, 전액 충족, CSS Profile 코드와 마감), Common Data Set 합격 통계(합격률, ED 합격률, SAT 중간 50%, 국제학생 비율), 내 SAT로 점수 낼지 판단, 규칙 기반 가능성 5단계와 이유, 보충 에세이 유형과 단어 수, 추천서와 서류 체크, 미국 지도(동북부 확대), 같이 못 쓰는 조합을 빨갛게 표시하는 전략판, 리스트 균형, 12월 얼리 결과 시나리오와 쓸 수 있는 ED2, ED 고르기 비교, SAT와 AP 날짜 로드맵, 커먼앱 활동 10칸과 수상 5칸 글자 수 세기, 에세이 650단어, 2027 여름 프로그램(RSI, SSP, YYGS 등 국제학생 지원 가능, 마감과 비용과 장학금), 국제학생 합격률을 반영한 보강 후보 미국 10곳, 미국 밖 선택지(홍콩, 싱가포르, 캐나다, 한국), SAT 점수 정책(최고점 합산, 자기 보고, 얼리에 들어가는 시험 달), 원서 비용 합계(원서비, CSS Profile, SAT 점수 보내기), 관심 전공별 보기(인지과학, 신경과학, 심리학, 컴퓨터과학/AI, 생명과학/의예: 개설 여부, 지원 단과대, 정원 제한, 전공별 합격률), 주립대 12곳(UCLA, UC San Diego, UC Davis, UC Irvine, Michigan, UVA, UNC, UIUC, UW Seattle, UT Austin, Wisconsin, Minnesota), 학교별 1년 비용, QS와 THE 세계 순위(서울대와 비교), 영국 대학 8곳(Oxford, Cambridge, Imperial, UCL, KCL, Edinburgh, St Andrews, LSE: 과정, 입학시험, 오퍼 비율, AP/SAT 기준, 학비)과 UCAS 5개 칸 규칙 검사, 백업 파일, 커먼앱 Common App 얼리 디시전 early decision early action 원서 입시 지도 map summer program UK UCAS 영국 옥스퍼드 케임브리지 university ranking 세계 순위'},
+    {t:'MAGI', type:'GitHub', desc:'세 Claude 에이전트의 교차검토 프레임워크', url:'https://github.com/Sunlitkoreakorea/magi', added:'2026-09-14', en:'MAGI',
+     detail:'세 개의 Claude 에이전트가 서로 다른 관점으로 과제를 수행하고 교차검토·통합하는 프레임워크'}
+  ]},
+  {id:'kmla', n:'KMLA', m:'K', ty:'도구', k:'kmla 민사고 민족사관고 민족사관고등학교 학교 도구함 toolbox 규정 규정집 학교규칙 생활규정 rules 벌점 혼정 기숙사 생활관 졸업 졸업학점 이수학점 graduation credits 교과군 수강신청 예비수강신청 sugang course registration 블록 block 학점 시간표 timetable', it:[
+    {t:'KMLA 도구함', type:'메뉴', desc:'규정, 시간표, 수강신청, 졸업 학점 바로가기', url:'kmla/', added:'2026-12-02', en:'KMLA Toolbox',
+     detail:'민사고 재학생용 도구 4개를 한 페이지에서 여는 바로가기: 민사고 규정 정리, KMLA 시간표 생성기, 예비수강신청 2027-1, 졸업 학점, 숫자 키 1~4로 바로 열기, 비공식 재학생 페이지, toolbox 도구함 바로가기 모음'},
+    {t:'민사고 규정 정리', type:'도구', desc:'규정집을 분야별 한 줄 규칙으로 정리', url:'kmla-rules/', added:'2026-11-26', en:'KMLA Rules Digest',
+     detail:'규정집(2026.9.1.)의 학생 관련 규정을 하루일과, 생활관, 먹을 것, 옷차림, 외출/외박, 폰/노트북, 이성, 아플 때/출결, 시험, 성적/진급, 벌점/징계, 학생회 12분야 한 줄 규칙으로 정리: 가능/안 됨/조건 표시, 줄을 누르면 근거 원문과 쪽수, 하루일과 시간표, 벌점 단계, 팝콘 모자 같은 일상어 검색, 규정 원문 14개 298조 전체 보기'},
+    {t:'KMLA 시간표', type:'도구', desc:'수강신청 결과로 시간표 자동 생성', url:'kmla-timetable/', added:'2026-09-14', en:'KMLA Timetable',
+     detail:'수강신청 결과로 개인 시간표 자동 생성, 엑셀/배경화면 이미지로 내보내기'},
     {t:'예비수강신청 2027-1', type:'도구', desc:'블록별 과목 보고 하나씩 고르기', url:'sugang-2027-1/', added:'2026-11-26', en:'Course Pre-registration 2027-1',
      detail:'2027-1 예비수강신청 1차 목록(216개)을 학년별, 블록별 타일로 정리: 과목명, 학점, 선생님, 같은 과목이 열리는 다른 블록, 개설 조건 태그, 분야 색(국어, 수학, 영어, 사회, 과학, 외국어, 정보, 예체능), 블록마다 하나씩 골라 내 시간표와 학점 합계, 같은 과목은 다른 블록으로 자동 이동, 과목/선생님 검색, 시간표 텍스트 복사'},
     {t:'졸업 학점', type:'도구', desc:'수강신청 현황 파일로 졸업 학점 계산', url:'grad-credits/', added:'2026-11-26', en:'Graduation Credits',
-     detail:'학교 시스템의 수강신청 현황 파일(.xls)을 끌어다 놓으면 30기, 31기 2022 교육과정 졸업 요건으로 바로 계산: 교과 174학점(창체 18 포함 192), 교과군별 최소 학점(국어, 수학, 영어 8, 사회 14, 과학 10, 체육 10, 예술 6, 기타 12), 국수영 합계 81 상한, 학기별 최소 학점, 학기별 들은 과목 목록, 예비수강신청에서 고른 과목을 예정으로 더해 남은 학점 표시, 파일은 브라우저 안에서만 읽음'},
-    {t:'민사고 규정 정리', type:'도구', desc:'규정집을 분야별 한 줄 규칙으로 정리', url:'kmla-rules/', added:'2026-11-26', en:'KMLA Rules Digest',
-     detail:'규정집(2026.9.1.)의 학생 관련 규정을 하루일과, 생활관, 먹을 것, 옷차림, 외출/외박, 폰/노트북, 이성, 아플 때/출결, 시험, 성적/진급, 벌점/징계, 학생회 12분야 한 줄 규칙으로 정리: 가능/안 됨/조건 표시, 줄을 누르면 근거 원문과 쪽수, 하루일과 시간표, 벌점 단계, 팝콘 모자 같은 일상어 검색, 규정 원문 14개 298조 전체 보기'},
-    {t:'MAGI', type:'GitHub', desc:'세 Claude 에이전트의 교차검토 프레임워크', url:'https://github.com/Sunlitkoreakorea/magi', added:'2026-09-14', en:'MAGI',
-     detail:'세 개의 Claude 에이전트가 서로 다른 관점으로 과제를 수행하고 교차검토·통합하는 프레임워크'}
+     detail:'학교 시스템의 수강신청 현황 파일(.xls)을 끌어다 놓으면 30기, 31기 2022 교육과정 졸업 요건으로 바로 계산: 교과 174학점(창체 18 포함 192), 교과군별 최소 학점(국어, 수학, 영어 8, 사회 14, 과학 10, 체육 10, 예술 6, 기타 12), 국수영 합계 81 상한, 학기별 최소 학점, 학기별 들은 과목 목록, 예비수강신청에서 고른 과목을 예정으로 더해 남은 학점 표시, 파일은 브라우저 안에서만 읽음'}
   ]},
   {id:'games', n:'게임', m:'게', k:'game games 게임 오락실 arcade', it:[
     {t:'미니게임 오락실', type:'메뉴', desc:'아래 5종을 한 페이지에서 바로 플레이', url:'arcade/', added:'2026-10-23', en:'Mini Arcade',
@@ -308,7 +310,7 @@ var S = [
   ]}
 ];
 
-var SPECIAL = ['research', 'tools', 'games'], RECENT_N = 8, RECENT_M = 3;
+var SPECIAL = ['research', 'tools', 'kmla', 'games'], RECENT_N = 8, RECENT_M = 3;
 var all = [];
 S.forEach(function(s){
   s.it.forEach(function(it){
@@ -360,7 +362,7 @@ function when(t){
 
 function row(it, mode, n){
   var ext = /^https?:/.test(it.url), m = [];
-  if (mode === 'cat'){ if (it.g.n.indexOf(it.type) < 0) m.push(it.type); }
+  if (mode === 'cat'){ if (it.g.n.indexOf(it.type) < 0 && it.type !== it.g.ty) m.push(it.type); }
   else {
     m.push(it.g.n);
     if (mode === 'added') m.push(md(it.added));
