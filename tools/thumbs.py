@@ -29,6 +29,8 @@ OUT = ROOT / 'thumbs'
 SITE = 'https://sunlitkoreakorea.github.io/'
 SIZE = (240, 150)
 VIEW = (1024, 640)
+# 처음 화면이 비어 있는 사이트는 예시를 띄우는 주소로 찍는다(그림 이름은 원래 주소로)
+QUERY = {'final-exam-2026-2/': '?preview', 'final-score-calc/': '?preview'}
 
 
 def name(url):
@@ -59,7 +61,7 @@ def fit(img):
 
 
 def shoot(url):
-    full = url if re.match(r'^https?://', url) else SITE + url
+    full = (url if re.match(r'^https?://', url) else SITE + url) + QUERY.get(url, '')
     m = re.match(r'^research/([^/]+)/$', url)
     if m:
         with urllib.request.urlopen(SITE + 'research/' + m.group(1) + '/cover.webp', timeout=30) as r:
