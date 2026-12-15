@@ -42,7 +42,8 @@
     'ap-chem-midterm-notes': { pre: ['apchem:'] },
     'ap-chem-final-study': { pre: ['apchem.'] },
     'M-ap-Calc-II-Midterm': { keys: ['chk', 'page', 'paged', 'prac', 'fcstate'] },
-    'M-ap-Calc-II-Final': { keys: ['chk46', 'page46', 'paged46', 'prac46', 'fcstate46', 'c50marks'] },
+    'M-ap-Calc-II-Final': { keys: ['chk46', 'page46', 'paged46', 'prac46', 'fcstate46', 'c50marks', 'c50stars', 'c50step'],
+      merge: { c50marks: mergeObj, c50stars: mergeObj, c50step: mergeObj } },
     'ap-stats-midterm-notes': { pre: ['apstats:'] },
     'ap-stats-final-notes': { keys: ['apstat-notes-v1'] },
     'ap-micro-final-notes': { keys: ['chkmi', 'pagemi', 'pagedmi', 'pracmi', 'fcstatemi', 'runmi'] }
@@ -87,6 +88,17 @@
       if (!e || seen[e.at]) return false; seen[e.at] = 1; return true;
     }).sort(function (p, q2) { return q2.at - p.at; }).slice(0, 30);
     out.lastBackup = Math.max(A.lastBackup || 0, B.lastBackup || 0);
+    return JSON.stringify(out);
+  }
+
+  // {문제: 값} 꼴 기록: 두 기기 것을 다 남기고, 같은 문제는 새 쪽 값 (별표, 맞음/복습 표시 등)
+  function mergeObj(a, b, aNew) {
+    var A, B, out = {}, k;
+    try { A = JSON.parse(a); B = JSON.parse(b); } catch (e) { return aNew ? a : b; }
+    if (!A || !B || typeof A !== 'object' || typeof B !== 'object' || Array.isArray(A) || Array.isArray(B)) return aNew ? a : b;
+    var N = aNew ? A : B, O = aNew ? B : A;
+    for (k in O) out[k] = O[k];
+    for (k in N) out[k] = N[k];
     return JSON.stringify(out);
   }
 
