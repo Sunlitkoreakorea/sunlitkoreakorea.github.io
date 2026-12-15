@@ -17,15 +17,16 @@
   var SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
   var FS = 'https://firestore.googleapis.com/v1';
 
-  /* 사이트별로 맞출 키. pre = 접두어, keys = 정확한 이름, pos = 버튼 자리(br 기본, bl, tr, tl),
-     gap = 화면 끝에서 띄울 거리(px, 기본 14; 아래쪽 고정 막대가 있는 사이트는 크게),
+  /* 사이트별로 맞출 키. pre = 접두어, keys = 정확한 이름, pos = 버튼 자리(tr 기본, tl, br, bl),
+     gap = 화면 위(아래) 끝에서 띄울 거리(px, 기본 10).
+     사이트 HTML에 <span data-sync-slot></span>이 있으면 버튼을 떠 있게 하지 않고 그 자리에 넣는다(머리 줄 오른쪽이 차 있을 때).
      busy = 이 요소가 보이는 동안(시험 중) 버튼을 숨기고 자동 새로고침을 하지 않는다,
      merge = 두 기기에서 같은 키를 동시에 바꿨을 때 합치는 함수 (없으면 나중에 바뀐 쪽).
      이름이 theme으로 끝나는 키(화면 테마)는 기기마다 따로 둔다. */
   var SITES = {
     'ap-lang-rhetorical-essay': { pre: ['aplang:'] },
     'aplang-vocabulary': { pre: ['aplang-'] },
-    'sat-bluebook': { keys: ['sat-bb-v1'], gap: 84, busy: '.bb-foot', merge: { 'sat-bb-v1': mergeBluebook } },
+    'sat-bluebook': { keys: ['sat-bb-v1'], busy: '.bb-foot', merge: { 'sat-bb-v1': mergeBluebook } },
     'ws-vocabulary': { pre: ['ws-'] },
     'setb-vocabulary': { pre: ['setb-'] },
     'cell-biology-midterm-quiz': { keys: ['cb-midterm-quiz-v1', 'cb-essay-v1'] },
@@ -379,12 +380,20 @@
   addEventListener('offline', function () { status('off'); });
 
   /* ───── 버튼 ───── */
-  var state = user ? 'idle' : 'out', host, root, btn, pop, tip;
+  var state = user ? 'idle' : 'out', host, root, btn, pop, tip, slot = null;
+  function anchor(el) {                                  // 자리에 넣은 버튼: 메뉴와 알림을 버튼 바로 아래에
+    if (!slot) return;
+    var r = btn.getBoundingClientRect();
+    el.style.top = Math.round(r.bottom + 8) + 'px';
+    el.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
+  }
   var CSS = ':host{all:initial}' +
     '.b{position:fixed;z-index:2147483000;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,.14);background:#fff;' +
     'box-shadow:0 2px 8px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:#444;' +
     'transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;opacity:.82}' +
-    '.b:hover{opacity:1;transform:scale(1.06)}' +
+    '.b:hover{opacity:1;transform:scale(1.06)}.b.in{position:relative;opacity:1}' +
+    '.b.o{width:auto;padding:0 14px 0 11px;gap:6px;border-radius:18px;opacity:.94}.b.o:hover{opacity:1;transform:none;box-shadow:0 3px 12px rgba(0,0,0,.2)}' +
+    '.b .w{font:600 13px/1 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif;color:#333;letter-spacing:-.01em}' +
     '.b img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
     '.b .l{font:600 15px/1 system-ui,sans-serif;color:#333}' +
     '.d{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;border:2px solid #fff;background:#9ca3af}' +
@@ -404,7 +413,7 @@
   var CLOUD = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.25 4.25 0 0 1-.5 9.5H7z"/></svg>';
 
   function place(el, gap) {
-    var pos = (site && site.pos) || 'br', v = pos[0] === 't' ? 'top' : 'bottom', h = pos[1] === 'l' ? 'left' : 'right';
+    var pos = (site && site.pos) || 'tr', v = pos[0] === 't' ? 'top' : 'bottom', h = pos[1] === 'l' ? 'left' : 'right';
     el.style[v] = 'calc(' + gap + 'px + env(safe-area-inset-' + v + ', 0px))';
     el.style[h] = '14px';
   }
@@ -414,15 +423,20 @@
     root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     root.innerHTML = '<style>' + CSS + '</style><button class="b" type="button"></button><div class="p"></div><div class="t"></div>';
     btn = root.querySelector('.b'); pop = root.querySelector('.p'); tip = root.querySelector('.t');
-    var g = (site && site.gap) || 14;
-    place(btn, g); place(pop, g + 44); place(tip, g + 44);
+    slot = document.querySelector('[data-sync-slot]');
+    if (slot) {
+      addEventListener('scroll', function () { pop.classList.remove('on'); }, { passive: true });
+    } else {
+      var g = (site && site.gap) || 10;
+      place(btn, g); place(pop, g + 44); place(tip, g + 44);
+    }
     btn.addEventListener('pointerenter', function () { if (!user) loadSdk(); });
     btn.addEventListener('pointerdown', function () { if (!user) loadSdk(); });
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
       if (state === 'new') { location.reload(); return; }
       if (!user) { login(); return; }
-      pop.classList.toggle('on'); drawPop();
+      pop.classList.toggle('on'); drawPop(); anchor(pop);
     });
     pop.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -433,7 +447,11 @@
       if (a.dataset.a === 'out') logout();
     });
     document.addEventListener('click', function () { pop.classList.remove('on'); });
-    document.body.appendChild(host);
+    (slot || document.body).appendChild(host);
+    if (slot) setInterval(function () {                 // 사이트가 머리 줄을 다시 그리면 다시 넣는다
+      var s2 = document.querySelector('[data-sync-slot]');
+      if (s2 && !s2.contains(host)) { slot = s2; s2.appendChild(host); }
+    }, 1000);
     draw();
   }
   function when(t) {
@@ -455,11 +473,11 @@
   }
   function draw() {
     if (!btn) return;
-    btn.className = 'b ' + state;
+    btn.className = 'b ' + state + (user ? '' : ' o') + (slot ? ' in' : '');
     if (!user) {
-      btn.innerHTML = CLOUD;
+      btn.innerHTML = CLOUD + '<span class="w">로그인</span>';
       btn.setAttribute('aria-label', '구글 로그인');
-      btn.title = '구글 로그인';
+      btn.title = '구글로 로그인하면 기록이 기기끼리 맞춰져요';
     } else {
       btn.innerHTML = (user.photo ? '<img alt="" referrerpolicy="no-referrer">' : '<span class="l"></span>') + '<span class="d"></span><span class="r">↻</span>';
       if (user.photo) btn.querySelector('img').src = user.photo;
@@ -476,7 +494,7 @@
   var tipT = 0;
   function toast(msg) {
     if (!tip) return;
-    tip.textContent = msg; tip.classList.add('on');
+    tip.textContent = msg; anchor(tip); tip.classList.add('on');
     clearTimeout(tipT); tipT = setTimeout(function () { tip.classList.remove('on'); }, 2600);
   }
 
