@@ -20,11 +20,14 @@
   /* 사이트별로 맞출 키. pre = 접두어, keys = 정확한 이름, pos = 버튼 자리(tr 기본, tl, br, bl),
      gap = 화면 위(아래) 끝에서 띄울 거리(px, 기본 10).
      사이트 HTML에 <span data-sync-slot></span>이 있으면 버튼을 떠 있게 하지 않고 그 자리에 넣는다(머리 줄 오른쪽이 차 있을 때).
+     자리를 여러 개 둘 수 있다: 지금 화면에 보이는 첫 자리에 들어가고, 보이는 자리가 없으면 떠 있는다(휴대폰에서만 보이는 막대 등).
+     페이지 아래쪽에 있는 자리(따라 내려오는 탭 줄 등)는 화면 위에 붙었을 때만 쓴다.
+     data-sync-slot="tight" = 휴대폰에선 줄이 꽉 차니 '로그인' 글자 없이 구름 아이콘만.
      busy = 이 요소가 보이는 동안(시험 중) 버튼을 숨기고 자동 새로고침을 하지 않는다,
      merge = 두 기기에서 같은 키를 동시에 바꿨을 때 합치는 함수 (없으면 나중에 바뀐 쪽).
      이름이 theme으로 끝나는 키(화면 테마)는 기기마다 따로 둔다. */
   var SITES = {
-    'ap-lang-rhetorical-essay': { pre: ['aplang:'] },
+    'ap-lang-rhetorical-essay': { pre: ['aplang:'], gap: 58 },   // 휴대폰의 목차 버튼 아래로
     'aplang-vocabulary': { pre: ['aplang-'] },
     'sat-bluebook': { keys: ['sat-bb-v1'], busy: '.bb-foot', merge: { 'sat-bb-v1': mergeBluebook } },
     'ws-vocabulary': { pre: ['ws-'] },
@@ -393,7 +396,8 @@
     'transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;opacity:.82}' +
     '.b:hover{opacity:1;transform:scale(1.06)}.b.in{position:relative;opacity:1}' +
     '.b.o{width:auto;padding:0 14px 0 11px;gap:6px;border-radius:18px;opacity:.94}.b.o:hover{opacity:1;transform:none;box-shadow:0 3px 12px rgba(0,0,0,.2)}' +
-    '.b .w{font:600 13px/1 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif;color:#333;letter-spacing:-.01em}' +
+    '.b.o.c{width:36px;padding:0}.b.o.c .w{display:none}' +
+    '.b .w{white-space:nowrap;font:600 13px/1 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif;color:#333;letter-spacing:-.01em}' +
     '.b img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
     '.b .l{font:600 15px/1 system-ui,sans-serif;color:#333}' +
     '.d{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;border:2px solid #fff;background:#9ca3af}' +
@@ -417,19 +421,30 @@
     el.style[v] = 'calc(' + gap + 'px + env(safe-area-inset-' + v + ', 0px))';
     el.style[h] = '14px';
   }
+  function seen(el) {                                    // 화면 안에 그려진 자리인가 (숨은 막대, 밖으로 밀린 서랍은 아님)
+    var r = el.getClientRects()[0];
+    if (!r || r.right <= 0 || r.left >= innerWidth) return false;
+    return r.top + scrollY < 400 || (r.top < 160 && r.bottom > 0);   // 페이지 맨 위쪽 머리 줄이거나, 지금 화면 위에 붙어 있거나
+  }
+  function mount() {
+    var all = document.querySelectorAll('[data-sync-slot]'), s = null;
+    for (var i = 0; i < all.length && !s; i++) if (seen(all[i])) s = all[i];
+    if (s === slot && host.parentNode === (s || document.body)) return;
+    slot = s;
+    if (slot) slot.style.flexShrink = '0';
+    (slot || document.body).appendChild(host);
+    [btn, pop, tip].forEach(function (el) { el.style.top = el.style.bottom = el.style.left = el.style.right = ''; });
+    if (!slot) { var g = (site && site.gap) || 10; place(btn, g); place(pop, g + 44); place(tip, g + 44); }
+    pop.classList.remove('on');
+    if (btn.className) draw();
+  }
   function build() {
     host = document.createElement('div');
     host.setAttribute('data-study-sync', '');
     root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     root.innerHTML = '<style>' + CSS + '</style><button class="b" type="button"></button><div class="p"></div><div class="t"></div>';
     btn = root.querySelector('.b'); pop = root.querySelector('.p'); tip = root.querySelector('.t');
-    slot = document.querySelector('[data-sync-slot]');
-    if (slot) {
-      addEventListener('scroll', function () { pop.classList.remove('on'); }, { passive: true });
-    } else {
-      var g = (site && site.gap) || 10;
-      place(btn, g); place(pop, g + 44); place(tip, g + 44);
-    }
+    addEventListener('scroll', function () { if (slot) pop.classList.remove('on'); }, { passive: true });
     btn.addEventListener('pointerenter', function () { if (!user) loadSdk(); });
     btn.addEventListener('pointerdown', function () { if (!user) loadSdk(); });
     btn.addEventListener('click', function (e) {
@@ -447,11 +462,13 @@
       if (a.dataset.a === 'out') logout();
     });
     document.addEventListener('click', function () { pop.classList.remove('on'); });
-    (slot || document.body).appendChild(host);
-    if (slot) setInterval(function () {                 // 사이트가 머리 줄을 다시 그리면 다시 넣는다
-      var s2 = document.querySelector('[data-sync-slot]');
-      if (s2 && !s2.contains(host)) { slot = s2; s2.appendChild(host); }
-    }, 1000);
+    mount();
+    if (document.querySelector('[data-sync-slot]')) {   // 화면 폭이 바뀌거나, 스크롤하거나, 사이트가 머리 줄을 다시 그리면 다시 고른다
+      var raf = 0, again2 = function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; mount(); }); };
+      addEventListener('resize', function () { again2(); draw(); });
+      addEventListener('scroll', again2, { passive: true });
+      setInterval(mount, 1000);
+    }
     draw();
   }
   function when(t) {
@@ -473,7 +490,8 @@
   }
   function draw() {
     if (!btn) return;
-    btn.className = 'b ' + state + (user ? '' : ' o') + (slot ? ' in' : '');
+    var tight = slot && slot.getAttribute('data-sync-slot') === 'tight' && innerWidth < 560;
+    btn.className = 'b ' + state + (user ? '' : ' o') + (slot ? ' in' : '') + (tight ? ' c' : '');
     if (!user) {
       btn.innerHTML = CLOUD + '<span class="w">로그인</span>';
       btn.setAttribute('aria-label', '구글 로그인');
