@@ -46,6 +46,7 @@
       merge: { c50marks: mergeObj, c50stars: mergeObj, c50step: mergeObj } },
     'ap-stats-midterm-notes': { pre: ['apstats:'] },
     'ap-stats-final-notes': { keys: ['apstat-notes-v1'] },
+    'early-round': { keys: ['early-round-v1'] },   // 대학 지원 플래너 (kmla-profile/v1은 자료함 것이라 읽기만 함, 넣지 않음)
     'ap-micro-final-notes': { keys: ['chkmi', 'pagemi', 'pagedmi', 'pracmi', 'fcstatemi', 'runmi'] }
   };
 
