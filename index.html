@@ -81,9 +81,15 @@
   @media (hover:none){ .search .key{ display:none; } }
 
   .toc{ position:sticky; top:28px; display:flex; flex-direction:column; gap:2px; }
-  .toc a{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:15px; color:var(--ink-2); padding:5px 0; }
-  .toc a span{ font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
-  .toc a:hover{ color:var(--ink); }
+  .toc a, .fold{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:15px; color:var(--ink-2); padding:5px 0; }
+  .fold{ width:100%; text-align:left; }
+  .fold b{ font-weight:inherit; }
+  .fold i{ font-style:normal; }
+  .fold .ar{ display:inline-block; margin-left:7px; color:var(--ink-3); }
+  .fold[aria-expanded="true"] i{ transform:rotate(90deg); }
+  .toc .in{ display:flex; flex-direction:column; gap:2px; padding-left:12px; }
+  .toc a span, .fold span{ font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+  .toc a:hover, .fold:hover{ color:var(--ink); }
   .toc a[aria-current]{ color:var(--ink); font-weight:600; }
   .toc .sep{ height:1px; background:var(--line); margin:8px 0; }
   .toc .cap{ font-size:12px; color:var(--ink-3); margin:6px 0 2px; }
@@ -121,9 +127,11 @@
     .head{ margin-bottom:20px; }
 
     .toc{ position:static; gap:0; margin-top:28px; }
-    .toc a{ padding:11px 0; font-size:16px; color:var(--ink); }
-    .toc a span{ display:flex; gap:10px; align-items:baseline; }
-    .toc .chev{ display:inline; font-size:15px; color:var(--ink-3); }
+    .toc a, .fold{ padding:11px 0; font-size:16px; color:var(--ink); }
+    .fold .ar{ display:none; }
+    .toc .in{ gap:0; padding-left:16px; }
+    .toc a span, .fold span{ display:flex; gap:10px; align-items:baseline; }
+    .toc .chev{ display:inline-block; font-size:15px; color:var(--ink-3); }
     .toc a[data-id="recent"]{ display:none; }
     .toc .sep{ display:none; }
     .toc .cap{ margin:28px 0 4px; }
@@ -176,11 +184,12 @@
   t: 목록에 보이는 이름, f: 전체 이름(검색에 쓰임, 없으면 t), type: 종류(분류 이름과 다를 때만 오른쪽에 보임),
   desc: 한 줄 설명, url: 주소, added: 추가한 날(YYYY-MM-DD, 연 기록이 없는 브라우저의 최근 추가 순서), en: 원래 영문 이름, detail: 검색용 긴 설명.
   새 과목이 필요하면 S에 {id, n, m, k(검색 별칭), it:[]} 를 추가한다(research, tools, kmla, games 외의 id는 '공부' 아래에 놓인다. ty를 주면 그 종류는 오른쪽에 안 보인다).
+  과목에 fd:'폴더 이름'을 주면 목차 맨 아래의 접히는 폴더 안으로 들어간다(지난 학기 과목).
   미리보기 그림은 thumbs/ 에 있고, python -I tools/thumbs.py 로 없는 것만 만든다(이름 규칙은 아래 thumb()).
 */
 (function(){
 var S = [
-  {id:'english', n:'영어', m:'영', k:'english ap lang vocabulary vocab 영어 단어 어휘 rhetorical analysis essay 에세이 수사 루브릭 rubric', it:[
+  {id:'english', fd:'2학년 2학기', n:'영어', m:'영', k:'english ap lang vocabulary vocab 영어 단어 어휘 rhetorical analysis essay 에세이 수사 루브릭 rubric', it:[
     {t:'수사적 분석 에세이 연습', f:'AP Lang 수사적 분석 에세이 연습실', type:'에세이', desc:'수사적 장치 31개·에세이 공식·루브릭 자가채점·50분 실전 9지문', url:'ap-lang-rhetorical-essay/', added:'2026-12-02', en:'AP Lang Rhetorical Analysis Essay Lab',
      detail:'AP Lang 기말 수사적 분석(Rhetorical Analysis) 에세이 대비: 수업 루브릭 20점/100점 자가채점 계산기와 College Board 공식 루브릭 비교, 50분 시간 배분, 수사적 상황(speaker·audience·exigence·message) 기출 연습, 도구 3개 고르기, TOOLS → EFFECT thesis 공식과 Thesis 만들기(병렬구조 자동 점검), 본론 topic sentence·evidence·commentary·line of reasoning, Kelley 모범 에세이 해부, 수사적 장치 사전 31개와 플래시카드, 분석 표현 은행, 장치 찾기 퀴즈 18문항, 주어-동사 일치·병렬구조 퀴즈, Humphrey·Nixon·Albright·Johnson·Gandhi·Kelley·Hawken·Ulukaya·Heumann 지문 50분 타이머 실전 연습과 분석 가이드, 자주 하는 실수, 시험 직전 체크리스트'},
     {t:'Being Heumann 퀴즈', type:'퀴즈', desc:'프롤로그~3장 수사학 분석 50문제', url:'being-heumann-ap-lang-quiz/', added:'2026-09-28', en:'Being Heumann AP Lang Quiz',
@@ -196,7 +205,7 @@ var S = [
     {t:'Set B 어휘', type:'단어장', desc:'24세트 600단어, 적응형 학습', url:'setb-vocabulary/', added:'2026-10-15', en:'Set B Vocabulary',
      detail:'24세트 600단어를 적응형으로 학습'}
   ]},
-  {id:'cell-biology', n:'세포생물학', m:'세', k:'cell biology 생물', it:[
+  {id:'cell-biology', fd:'2학년 2학기', n:'세포생물학', m:'세', k:'cell biology 생물', it:[
     {t:'플래시카드', f:'세포생물학 플래시카드', type:'카드', desc:'강의노트 카드·매칭 게임', url:'cell-biology-flashcards/', added:'2026-09-14', en:'Cell Biology Flashcards',
      detail:'강의노트를 카드·매칭 게임으로 복습하는 세포생물학 학습 도구'},
     {t:'중간 퀴즈', f:'세포생물학 중간 퀴즈', type:'퀴즈', desc:'4지선다 160문항, 단원별 필터', url:'cell-biology-midterm-quiz/', added:'2026-09-30', en:'Cell Biology Midterm Quiz',
@@ -208,7 +217,7 @@ var S = [
     {t:'세생탐사기록', f:'세포생물학 세생탐사기록', type:'요약노트', desc:'괴담 위키식 기록 174건, 검열 모드', url:'cell-anomaly-records/', added:'2026-11-28', en:'Cell Biology Anomaly Archive',
      detail:'세포생물학 기말 범위의 분자·구조·현상 174가지를 괴담 위키의 이상현상 기록처럼 정리: 시험 중요도 등급(핵·막·질·외·말소), 기록 사이 링크·역링크, 검색, 핵심어를 가리는 검열 모드. 수업 PPT·수업 내용만 수록'}
   ]},
-  {id:'personality', n:'성격심리', m:'성', k:'personality psychology 심리 성격과 자기 이해', it:[
+  {id:'personality', fd:'2학년 2학기', n:'성격심리', m:'성', k:'personality psychology 심리 성격과 자기 이해', it:[
     {t:'어휘', f:'성격심리 어휘', type:'단어장', desc:'Ch.1~2 핵심 용어 142개', url:'personality-psychology-vocabulary/', added:'2026-09-14', en:'Personality Psychology Vocabulary',
      detail:'성격심리학 Chapter 1~2 핵심 용어 142개를 학습·오답학습·테스트·카드로 암기'},
     {t:'중간 정리', f:'성격심리 중간 정리', type:'요약노트', desc:'1~6장 빈칸 노트, 문제풀이 237문항', url:'personality-midterm-study-guide/', added:'2026-10-02', en:'Personality Midterm Study Guide',
@@ -220,13 +229,13 @@ var S = [
     {t:'주관식 쓰기', f:'성격심리 상위→하위 쓰기', type:'퀴즈', desc:'상위 개념 보고 하위 요소 쓰기 57문제', url:'personality-final-quiz/write.html', added:'2026-12-09', en:'Personality Final Recall Drill',
      detail:'성격과 자기 이해 기말고사 주관식 대비: 정서 지능 4요소처럼 상위 개념을 보고 하위 요소를 칸에 직접 써서 채점, 앞글자 힌트, 1·2·3순위와 장별 거르기, 틀린 것만 다시 풀기'}
   ]},
-  {id:'ap-chem', n:'AP 화학 I', m:'화', k:'ap chemistry chem 화학', it:[
+  {id:'ap-chem', fd:'2학년 2학기', n:'AP 화학 I', m:'화', k:'ap chemistry chem 화학', it:[
     {t:'중간 노트', f:'AP 화학 I 중간 노트', type:'요약노트', desc:'Chang 9~12장, 연습문제 33개', url:'ap-chem-midterm-notes/', added:'2026-10-04', en:'AP Chemistry I Midterm Notes',
      detail:'AP 화학 I 시험 범위(Chang 9~12장) 직전 정리: 화학결합·VSEPR·혼성오비탈·분자간 힘·결정구조·용액의 성질 요약, 비교표, 예제 풀이, 연습문제 33개(자가 채점), 플래시카드 48장'},
     {t:'기말 노트', f:'AP 화학 I 기말 노트', type:'요약노트', desc:'Chang 13~15장, 개념 암기 90장', url:'ap-chem-final-study/', added:'2026-10-25', en:'AP Chemistry I Final Notes',
      detail:'AP 화학 I 기말 범위(Chang 13~15장) 정리: 화학 반응 속도론·화학 평형·산과 염기 개념·공식·예제 풀이(슬라이드의 빨간 X 부분은 범위 제외로 접어 둠, 0차 반응·Arrhenius 필기, 르샤틀리에 원리 수업 녹음 반영), 개념 암기 80장(플래시카드·쓰기 연습·빈칸·검색), 슬라이드 PDF의 예제·연습문제·AP 문제를 원래 번호 그대로 담은 문제 65개(번호 검색·해설 보기 포함)와 랜덤 문제 14유형(자동 채점·오답 노트)'}
   ]},
-  {id:'ap-calc', n:'AP 미적분 II', m:'미', k:'ap calculus calc 미적분 수학', it:[
+  {id:'ap-calc', fd:'2학년 2학기', n:'AP 미적분 II', m:'미', k:'ap calculus calc 미적분 수학', it:[
     {t:'중간 노트', f:'AP 미적분 II 중간 노트', type:'요약노트', desc:'Stewart 3.10~4.5, 연습문제 채점', url:'M-ap-Calc-II-Midterm/', added:'2026-09-29', en:'AP Calculus II Midterm Notes',
      detail:'Stewart 3.10~4.5 시험 직전 정리: 소제목별 개념·예제 풀이·챕터 끝 연습문제(채점·복습 기능)'},
     {t:'기말 노트', f:'AP 미적분 II 기말 노트', type:'요약노트', desc:'Stewart 4.7~7.3, 증명 13선·교재 문제 691개', url:'M-ap-Calc-II-Final/', added:'2026-10-19', en:'AP Calculus II Final Notes',
@@ -234,13 +243,13 @@ var S = [
     {t:'핵심 50제', f:'AP 미적분 II 기말 핵심 50제', type:'퀴즈', desc:'4.7~7.3 시험 직전 50문제, 정석 힌트·모의시험 타이머', url:'M-ap-Calc-II-Final/core50/', added:'2026-12-15', en:'AP Calculus II Final Core 50',
      detail:'AP 미적분 II 기말(Stewart 4.7~7.3) 시험 직전용 교재 연습문제 50개: 최적화·뉴턴의 방법·역도함수·리만 합·정적분·미적분학의 기본정리·치환적분·곡선 사이 넓이·부피·원통껍질·일·평균값·부분적분·삼각함수의 적분·삼각치환, 문제마다 정석 힌트·답·모범답안, 맞음·복습·별표 표시와 50칸 진도판, 공부 시간대별 묶음, 50분 모의시험 타이머, 공식·개념 요약 탭'}
   ]},
-  {id:'ap-stats', n:'AP 통계 I', m:'통', k:'ap statistics stats 통계', it:[
+  {id:'ap-stats', fd:'2학년 2학기', n:'AP 통계 I', m:'통', k:'ap statistics stats 통계', it:[
     {t:'중간 노트', f:'AP 통계 I 중간 노트', type:'요약노트', desc:'1~3장, 연습 45문항·모의고사 41문항', url:'ap-stats-midterm-notes/', added:'2026-10-07', en:'AP Statistics I Midterm Notes',
      detail:'AP 통계학 I 시험 범위(1~3장) 직전 정리: SOCS·상자그림·정규분포, 상관·최소제곱회귀·잔차도·r², 심프슨의 역설, 표본추출(공지된 필출 유형: 난수표로 추출법 적용)을 그림 62개와 풀이 예제로 정리, 연습문제 45개(자가 채점), 선생님이 언급한 출제 유형 정리와 모의고사 41문항(참/거짓·객관식·서술형·추출법 적용), 플래시카드 104장, 검산 도구 3개'},
     {t:'기말 노트', f:'AP 통계 I 기말 노트', type:'요약노트', desc:'3장 표본추출·실험 설계·4장 확률·조건부·베이즈·몬티홀·확률변수·이항·기하·5장 정규분포·정규근사·중심극한정리·표본비율·표본평균, Problem set #2·종합 연습, 연습 262문항·OMR 모의고사', url:'ap-stats-final-notes/', added:'2026-10-26', en:'AP Statistics I Final Notes',
      detail:'AP 통계학 I 기말 범위 정리: 3장 자료 수집·편향·네 가지 무작위 추출법(필출 추출법 적용·영어 답안 템플릿·난수표 읽기 도구), 실험 설계 용어·4원리·완전 무작위/랜덤 블록 설계 도식, 4장 경우의 수·확률 기호·큰 수의 법칙(동전 시뮬레이터)·확률 규칙·조건부확률·독립·베이즈 정리(계산기)·몬티홀(일반식·변형 문제·시뮬레이터)·확률변수·기댓값·분산·합과 차·이항·기하분포(계산기), 5장 정규분포(계산기), Problem set #1 풀이 포함 연습 179문항(즉시 채점·해설·별표·오답만 보기), 실험 설계도 그리기(빈칸 모드·만점 체크리스트), 용어 카드 64장, AP 스타일 실전 모의고사(객관식 66문항+서술형 2문항, 풀고 나면 OMR 답안지로 마킹·채점), 새 홈 화면·사이드바 UI'}
   ]},
-  {id:'ap-micro', n:'AP 미시경제', m:'경', k:'ap microeconomics micro economics 미시경제 경제학 맨큐', it:[
+  {id:'ap-micro', fd:'2학년 2학기', n:'AP 미시경제', m:'경', k:'ap microeconomics micro economics 미시경제 경제학 맨큐', it:[
     {t:'기말 노트', f:'AP 미시경제 기말 노트', type:'요약노트', desc:'기초 + Ch.10~18, 정주행 모드·그래프 실험실 15개·연습문제 167개', url:'ap-micro-final-notes/', added:'2026-10-26', en:'AP Microeconomics Final Notes',
      detail:'AP 미시경제 기말 범위(Ch.10~18: 외부성, 공공재와 공유자원, 조세 제도, 생산 비용, 경쟁시장의 기업, 독점, 독점적 경쟁, 과점) 정리: 슬라이드의 빈 표·퀵체크를 직접 풀어 채움, 외부성·비용곡선·경쟁기업·독점·독점적 경쟁 인터랙티브 그래프 실험실, 소득세 계산기, 11·13·14장은 수업 녹취·필기 반영(강조 범위·분류 조건·정액세 정정·효율-형평·MC와 ATC 최저점·쌍대성·단기/장기 포락선, 15장 칠판 그림: 시장→기업 공급곡선), 예시는 눌러서 펼치기, 기초 다지기(중간고사 범위 핵심 6단계), 카르텔·내쉬균형 실험실, 정주행 모드(개념 48단계를 순서대로 보고 단계마다 확인 문제), 연습문제 167개(OX 포함, 자동 채점·복습), 퀴즈 85문항, 시장구조 비교표, 플래시카드 약 200장'}
   ]},
@@ -370,7 +379,7 @@ S.forEach(function(s){
     it.g = s;
     it.i = all.length;
     it.own = [s.n, it.f, it.t, it.type, it.desc, it.en, it.detail].join(' ').toLowerCase();
-    it.hay = it.own + ' ' + s.k.toLowerCase();
+    it.hay = it.own + ' ' + s.k.toLowerCase() + (s.fd ? ' ' + s.fd : '');
     all.push(it);
   });
 });
@@ -384,7 +393,15 @@ function thumb(url){
 }
 
 var SUBJ = S.filter(function(s){ return SPECIAL.indexOf(s.id) < 0; });
-var CATS = SPECIAL.map(byId).filter(Boolean).concat(SUBJ);
+var CATS = SPECIAL.map(byId).filter(Boolean);
+// 폴더(fd): 이름별로 묶어 공부 맨 아래에, 접힌 채로. 안의 과목을 열면 펼쳐진다
+var FOLDS = [], openF = {};
+SUBJ.forEach(function(s){
+  if (!s.fd) return;
+  var f = FOLDS.filter(function(x){ return x.n === s.fd; })[0];
+  if (!f) FOLDS.push(f = {n:s.fd, list:[]});
+  f.list.push(s);
+});
 var ADDED = all.slice().sort(function(a, b){
   return a.added < b.added ? 1 : a.added > b.added ? -1 : b.i - a.i;
 }).slice(0, RECENT_N);
@@ -437,7 +454,9 @@ var inp = $('q'), sel = 'recent', pushed = false;
 function fromHash(){
   var id = decodeURIComponent(location.hash.slice(1));
   sel = id && byId(id) ? id : 'recent';
+  unfold(sel);
 }
+function unfold(id){ var c = byId(id); if (c && c.fd) openF[c.fd] = true; }
 
 function render(){
   var v = inp.value.trim().toLowerCase();
@@ -445,11 +464,18 @@ function render(){
   $('key').hidden = !!inp.value;
 
   var t = '<a href="./" data-id="recent"' + (!v && sel === 'recent' ? ' aria-current="page"' : '') + '>최근</a><div class="sep"></div>';
-  CATS.forEach(function(c){
-    if (c === SUBJ[0]) t += '<div class="sep"></div><div class="cap">공부</div>';
-    t += '<a href="#' + c.id + '" data-id="' + c.id + '"' + (!v && sel === c.id ? ' aria-current="page"' : '') + '>' + esc(c.n) +
+  function link(c){
+    return '<a href="#' + c.id + '" data-id="' + c.id + '"' + (!v && sel === c.id ? ' aria-current="page"' : '') + '>' + esc(c.n) +
       '<span>' + c.it.length + '<i class="chev" aria-hidden="true">›</i></span></a>';
-  });
+  }
+  t += CATS.map(link).join('') + '<div class="sep"></div><div class="cap">공부</div>' +
+    SUBJ.filter(function(c){ return !c.fd; }).map(link).join('') +
+    FOLDS.map(function(f, n){
+      var sum = f.list.reduce(function(a, c){ return a + c.it.length; }, 0);
+      return '<button type="button" class="fold" data-n="' + n + '" aria-expanded="' + !!openF[f.n] + '" aria-controls="fd' + n + '">' +
+        '<b>' + esc(f.n) + '<i class="ar" aria-hidden="true">›</i></b><span>' + sum + '<i class="chev" aria-hidden="true">›</i></span></button>' +
+        '<div class="in" id="fd' + n + '"' + (openF[f.n] ? '' : ' hidden') + '>' + f.list.map(link).join('') + '</div>';
+    }).join('');
   $('toc').innerHTML = t;
   var r = recent();
   $('recentM').innerHTML = '<p class="lbl">' + r.n + '</p>' + rows(r.list.slice(0, RECENT_M), r.mode);
@@ -477,6 +503,7 @@ function go(id, push){
   try { history[push ? 'pushState' : 'replaceState'](null, '', url); } catch(e){}
   pushed = !!push;
   sel = id;
+  unfold(id);
   inp.value = '';
   render();
   if (mq.matches) window.scrollTo(0, 0);
@@ -487,6 +514,13 @@ function go(id, push){
 }
 
 $('toc').addEventListener('click', function(e){
+  var b = e.target.closest('.fold');
+  if (b){
+    var f = FOLDS[b.dataset.n], o = openF[f.n] = !openF[f.n];
+    b.setAttribute('aria-expanded', o);
+    b.nextElementSibling.hidden = !o;
+    return;
+  }
   var a = e.target.closest('a[data-id]');
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault();
